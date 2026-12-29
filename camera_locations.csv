@@ -1,0 +1,9 @@
+image,segment,lat,lon,exposure,environment
+frame_01.jpg,Road A - near campus main gate,12.8406,80.1534,0.8,0.4
+frame_02.jpg,Road B - low-lying junction,12.8552,80.115,0.7,0.95
+frame_03.jpg,Road C - crossing near bus stop,12.83,80.16,0.95,0.3
+frame_04.jpg,Road D - quiet service road,12.848,80.145,0.25,0.2
+frame_05.jpg,Road E - junction near campus,12.842,80.149,0.6,0.35
+frame_06.jpg,Road F - Old Mahabalipuram Rd,12.82,80.175,0.55,0.6
+frame_07.jpg,Road G - Thalambur Main Rd,12.86,80.185,0.4,0.7
+frame_08.jpg,Road H - Sipcot Rd,12.825,80.19,0.85,0.3
