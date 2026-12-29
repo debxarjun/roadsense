@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_31039d9031bc13a26af94460acfe2d0d {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_31039d9031bc13a26af94460acfe2d0d" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_31039d9031bc13a26af94460acfe2d0d = L.map(
+                "map_31039d9031bc13a26af94460acfe2d0d",
+                {
+                    center: [12.8401, 80.15905],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 10,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_4df12f078fb6eac29148192f08f73474 = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "Esri \u0026mdash; Source: Esri, HERE, Garmin, USGS, NGA, EPA, USDA",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_4df12f078fb6eac29148192f08f73474.addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+            var circle_marker_0776d121893dac45b9d1f34d3c53de39 = L.circleMarker(
+                [12.8406, 80.1534],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_b661013b73c2adc95245594d1ddf8191 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_ede5bd365b4d1e7e84302060995f3501 = $(`<div id="html_ede5bd365b4d1e7e84302060995f3501" style="width: 100.0%; height: 100.0%;"><b>Road A - near campus main gate</b><br>City: Chennai<br>Hazard: Pothole<br>Risk Score: <b>61.8%</b><br>Severity: 0.65 &nbsp; Exposure: 0.80<br>Environment: 0.40 &nbsp; Trend: 0.55</div>`)[0];
+                popup_b661013b73c2adc95245594d1ddf8191.setContent(html_ede5bd365b4d1e7e84302060995f3501);
+            
+        
+
+        circle_marker_0776d121893dac45b9d1f34d3c53de39.bindPopup(popup_b661013b73c2adc95245594d1ddf8191)
+        ;
+
+        
+    
+    
+            var circle_marker_d46a498d01024b2740f3ea1a840b249d = L.circleMarker(
+                [12.8552, 80.115],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_503e212c061542aee1f9cb816b0685be = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_bd6c4691cb45012c3308788b669d524e = $(`<div id="html_bd6c4691cb45012c3308788b669d524e" style="width: 100.0%; height: 100.0%;"><b>Road B - low-lying junction</b><br>City: Chennai<br>Hazard: Waterlogging<br>Risk Score: <b>85.0%</b><br>Severity: 0.90 &nbsp; Exposure: 0.70<br>Environment: 0.95 &nbsp; Trend: 0.85</div>`)[0];
+                popup_503e212c061542aee1f9cb816b0685be.setContent(html_bd6c4691cb45012c3308788b669d524e);
+            
+        
+
+        circle_marker_d46a498d01024b2740f3ea1a840b249d.bindPopup(popup_503e212c061542aee1f9cb816b0685be)
+        ;
+
+        
+    
+    
+            var circle_marker_ad292503a3563e42a1555589579a335e = L.circleMarker(
+                [12.83, 80.16],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_4104f0290e47d9b92256a01686dad704 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_621105a9648cd676401b0e1390bd5b32 = $(`<div id="html_621105a9648cd676401b0e1390bd5b32" style="width: 100.0%; height: 100.0%;"><b>Road C - crossing near bus stop</b><br>City: Chennai<br>Hazard: Pedestrian congestion<br>Risk Score: <b>55.2%</b><br>Severity: 0.50 &nbsp; Exposure: 0.95<br>Environment: 0.30 &nbsp; Trend: 0.40</div>`)[0];
+                popup_4104f0290e47d9b92256a01686dad704.setContent(html_621105a9648cd676401b0e1390bd5b32);
+            
+        
+
+        circle_marker_ad292503a3563e42a1555589579a335e.bindPopup(popup_4104f0290e47d9b92256a01686dad704)
+        ;
+
+        
+    
+    
+            var circle_marker_12669c75b78c022c0567ef379b2b5a3b = L.circleMarker(
+                [12.848, 80.145],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "green", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_ad0e196f46a32989b445b9a9bba16a1d = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_d55f0b835c222249886ceb1df1e04dcf = $(`<div id="html_d55f0b835c222249886ceb1df1e04dcf" style="width: 100.0%; height: 100.0%;"><b>Road D - quiet service road</b><br>City: Chennai<br>Hazard: Minor pothole<br>Risk Score: <b>23.8%</b><br>Severity: 0.30 &nbsp; Exposure: 0.25<br>Environment: 0.20 &nbsp; Trend: 0.15</div>`)[0];
+                popup_ad0e196f46a32989b445b9a9bba16a1d.setContent(html_d55f0b835c222249886ceb1df1e04dcf);
+            
+        
+
+        circle_marker_12669c75b78c022c0567ef379b2b5a3b.bindPopup(popup_ad0e196f46a32989b445b9a9bba16a1d)
+        ;
+
+        
+    
+    
+            var circle_marker_ce09924c980a4292ac7ec416240f9f83 = L.circleMarker(
+                [12.842, 80.149],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_c5fc560ffdaf1d642f9ae05a90f7e336 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_6fd42fc8533f1eebc326bfce36051625 = $(`<div id="html_6fd42fc8533f1eebc326bfce36051625" style="width: 100.0%; height: 100.0%;"><b>Road E - debris near campus junction</b><br>City: Chennai<br>Hazard: Debris<br>Risk Score: <b>50.3%</b><br>Severity: 0.55 &nbsp; Exposure: 0.60<br>Environment: 0.35 &nbsp; Trend: 0.45</div>`)[0];
+                popup_c5fc560ffdaf1d642f9ae05a90f7e336.setContent(html_6fd42fc8533f1eebc326bfce36051625);
+            
+        
+
+        circle_marker_ce09924c980a4292ac7ec416240f9f83.bindPopup(popup_c5fc560ffdaf1d642f9ae05a90f7e336)
+        ;
+
+        
+    
+    
+            var circle_marker_76cd5b90222508c85dbbff756e22812f = L.circleMarker(
+                [12.82, 80.175],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "red", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_8140a713d0158611d5d5a9fc8597fad5 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_491afe4422acf4e8b30d96ffc9d2f5bf = $(`<div id="html_491afe4422acf4e8b30d96ffc9d2f5bf" style="width: 100.0%; height: 100.0%;"><b>Road F - fallen tree, Old Mahabalipuram Rd</b><br>City: Chennai<br>Hazard: Fallen tree<br>Risk Score: <b>77.0%</b><br>Severity: 0.95 &nbsp; Exposure: 0.55<br>Environment: 0.60 &nbsp; Trend: 0.90</div>`)[0];
+                popup_8140a713d0158611d5d5a9fc8597fad5.setContent(html_491afe4422acf4e8b30d96ffc9d2f5bf);
+            
+        
+
+        circle_marker_76cd5b90222508c85dbbff756e22812f.bindPopup(popup_8140a713d0158611d5d5a9fc8597fad5)
+        ;
+
+        
+    
+    
+            var circle_marker_c595d7216444254c787bb5fa336ac4b8 = L.circleMarker(
+                [12.86, 80.185],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_398da2fc87e726385799433c1c7f3cb4 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9cf38bf3f741be6d18a62cc1d7e8c07f = $(`<div id="html_9cf38bf3f741be6d18a62cc1d7e8c07f" style="width: 100.0%; height: 100.0%;"><b>Road G - damaged streetlight, Thalambur Main Rd</b><br>City: Chennai<br>Hazard: Damaged streetlight<br>Risk Score: <b>45.7%</b><br>Severity: 0.45 &nbsp; Exposure: 0.40<br>Environment: 0.70 &nbsp; Trend: 0.30</div>`)[0];
+                popup_398da2fc87e726385799433c1c7f3cb4.setContent(html_9cf38bf3f741be6d18a62cc1d7e8c07f);
+            
+        
+
+        circle_marker_c595d7216444254c787bb5fa336ac4b8.bindPopup(popup_398da2fc87e726385799433c1c7f3cb4)
+        ;
+
+        
+    
+    
+            var circle_marker_20b00169b203825734d32d530912ea4a = L.circleMarker(
+                [12.825, 80.19],
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "orange", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 2}
+            ).addTo(map_31039d9031bc13a26af94460acfe2d0d);
+        
+    
+        var popup_b37e8366445514787195387a61c02ad8 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_19ac019853e7640e129c2f1a2ad8553d = $(`<div id="html_19ac019853e7640e129c2f1a2ad8553d" style="width: 100.0%; height: 100.0%;"><b>Road H - wrong-side driving hotspot, Sipcot Rd</b><br>City: Chennai<br>Hazard: Wrong-side driving<br>Risk Score: <b>63.7%</b><br>Severity: 0.70 &nbsp; Exposure: 0.85<br>Environment: 0.30 &nbsp; Trend: 0.60</div>`)[0];
+                popup_b37e8366445514787195387a61c02ad8.setContent(html_19ac019853e7640e129c2f1a2ad8553d);
+            
+        
+
+        circle_marker_20b00169b203825734d32d530912ea4a.bindPopup(popup_b37e8366445514787195387a61c02ad8)
+        ;
+
+        
+    
+    
+            map_31039d9031bc13a26af94460acfe2d0d.fitBounds(
+                [[12.8406, 80.1534], [12.8552, 80.115], [12.83, 80.16], [12.848, 80.145], [12.842, 80.149], [12.82, 80.175], [12.86, 80.185], [12.825, 80.19]],
+                {"padding": [40, 40]}
+            );
+        
+</script>
+</html>
