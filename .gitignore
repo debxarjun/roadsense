@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+best.pt
+sample_data/field_images/
+roadsense_events.sqlite*
+alerts_outbox.jsonl
+events.csv
+detections_log.csv
+annotated/
+roadsense_live_map.html
