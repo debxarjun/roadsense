@@ -3,66 +3,318 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RoadSense AI prototype for road hazard detection and road segment risk visualization.">
-  <title>RoadSense AI — Road Risk Demo</title>
+  <meta name="theme-color" content="#f4f0e7">
+  <meta name="description" content="RoadSense is a college prototype for road hazard detection and explainable road risk mapping.">
+  <title>RoadSense — Make hazards visible</title>
   <style>
-    :root { color-scheme: dark; --bg:#07111f; --panel:#101e30; --line:#263b52; --muted:#9fb1c6; --ink:#f3f7fb; --cyan:#5ce1e6; --green:#56d59a; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(ellipse at 78% -10%,#163c58 0,transparent 42%),var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { width:min(1120px,calc(100% - 36px)); margin:0 auto; padding:42px 0 56px; }
-    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:76px; }
-    .brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:.02em; }
-    .mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid #39849a; border-radius:12px; color:var(--cyan); background:#123046; }
-    .tag { color:#b5f1d6; border:1px solid #25654d; background:#10291f; padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .hero { max-width:760px; }
-    .eyebrow { color:var(--cyan); font-size:13px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; }
-    h1 { font-size:clamp(42px,7vw,76px); line-height:1.04; letter-spacing:-.045em; margin:14px 0 20px; }
-    .lead { color:#bfd0e0; font-size:clamp(18px,2.2vw,22px); max-width:700px; margin:0; }
-    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
-    a.button { text-decoration:none; color:#06121d; background:var(--cyan); padding:12px 17px; border-radius:10px; font-weight:750; }
-    a.button.secondary { color:var(--ink); background:#14253a; border:1px solid #334b64; }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:64px 0 22px; }
-    .card { background:linear-gradient(145deg,#122237,#0c1828); border:1px solid var(--line); border-radius:16px; padding:22px; }
-    .card b { display:block; font-size:17px; margin-bottom:9px; }
-    .card p { color:var(--muted); margin:0; }
-    .formula { display:flex; justify-content:space-between; align-items:center; gap:22px; background:#0b1b2a; border:1px solid #1e4052; border-radius:16px; padding:22px 24px; margin-top:16px; }
-    .formula strong { color:var(--cyan); font-size:14px; text-transform:uppercase; letter-spacing:.1em; }
-    code { color:#c8f5ef; font-size:clamp(14px,2vw,18px); white-space:normal; }
-    .notice { margin-top:22px; padding:16px 18px; border-left:3px solid #f1b64a; border-radius:8px; background:#231d11; color:#f4dfb7; }
-    footer { display:flex; justify-content:space-between; gap:20px; border-top:1px solid var(--line); color:var(--muted); padding-top:22px; margin-top:64px; font-size:14px; }
-    footer a { color:#b5e7f0; }
-    @media (max-width:720px) { header { margin-bottom:54px; } .grid { grid-template-columns:1fr; margin-top:42px; } .formula { align-items:flex-start; flex-direction:column; } footer { flex-direction:column; } }
+    :root {
+      color-scheme: light;
+      --paper: #f4f0e7;
+      --paper-deep: #eae4d8;
+      --surface: #fffdf8;
+      --ink: #252822;
+      --muted: #6e7068;
+      --line: #ded9cd;
+      --charcoal: #292d27;
+      --charcoal-soft: #393d35;
+      --amber: #d9902f;
+      --amber-dark: #9b5b10;
+      --amber-pale: #f7e7cd;
+      --sage: #91a17d;
+      --sage-dark: #465b3c;
+      --shadow: 0 24px 70px rgba(51, 43, 29, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 72% 12%, rgba(217, 144, 47, .12), transparent 28rem),
+        var(--paper);
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .page { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .site-header {
+      min-height: 88px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid rgba(37, 40, 34, .1);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px;
+      color: #fff8eb; background: var(--charcoal); border-radius: 14px;
+    }
+    .brand-name { display: block; font-size: 19px; font-weight: 820; line-height: 1.05; letter-spacing: -.04em; }
+    .brand-sub { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; font-weight: 760; letter-spacing: .17em; }
+    .nav { display: flex; align-items: center; gap: 30px; }
+    .nav a { color: #565a51; text-decoration: none; font-size: 13px; font-weight: 650; }
+    .nav a:hover, .nav a:focus-visible { color: var(--amber-dark); }
+    .nav .nav-cta { padding: 10px 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(370px, .98fr);
+      align-items: center;
+      gap: clamp(42px, 7vw, 92px);
+      padding: 78px 0 72px;
+    }
+    .eyebrow {
+      display: flex; align-items: center; gap: 9px; margin: 0 0 18px;
+      color: var(--amber-dark); font-size: 11px; font-weight: 830; letter-spacing: .16em;
+    }
+    .eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(217, 144, 47, .16); }
+    h1 { max-width: 680px; margin: 0; font-size: clamp(47px, 6.5vw, 78px); line-height: .99; letter-spacing: -.065em; }
+    h1 em { color: var(--amber-dark); font-style: normal; }
+    .hero-copy .lead { max-width: 580px; margin: 23px 0 0; color: #5e6259; font-size: clamp(17px, 1.8vw, 20px); line-height: 1.65; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 29px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 48px; padding: 0 18px; border-radius: 11px;
+      color: #fffaf1; background: var(--charcoal); border: 1px solid var(--charcoal);
+      font-size: 13px; font-weight: 760; text-decoration: none;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #3a3e36; box-shadow: 0 10px 22px rgba(37, 40, 34, .16); }
+    .button.secondary { color: var(--ink); background: transparent; border-color: #c9c3b6; }
+    .button.secondary:hover { background: var(--surface); }
+    .button:focus-visible, .nav a:focus-visible { outline: 3px solid rgba(217, 144, 47, .48); outline-offset: 3px; }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 18px; color: #797a72; font-size: 11px; }
+    .hero-note svg { flex: 0 0 auto; color: var(--sage-dark); }
+    .preview-wrap { position: relative; padding: 12px; }
+    .preview {
+      position: relative; overflow: hidden; min-height: 430px; padding: 24px;
+      color: #f4f0e7; background: var(--charcoal); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 24px; box-shadow: var(--shadow);
+    }
+    .preview::before {
+      position: absolute; inset: 0; pointer-events: none; content: "";
+      background: radial-gradient(ellipse at 93% 0%, rgba(217,144,47,.2), transparent 45%);
+    }
+    .preview-top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .preview-label { color: #bbbdb3; font-size: 10px; font-weight: 760; letter-spacing: .16em; }
+    .demo-pill { padding: 6px 9px; border: 1px solid rgba(234, 188, 113, .32); border-radius: 999px; color: #f0c781; background: rgba(217,144,47,.1); font-size: 9px; font-weight: 820; letter-spacing: .09em; }
+    .preview-heading { position: relative; margin: 24px 0 15px; font-size: 21px; font-weight: 730; letter-spacing: -.035em; }
+    .map-art {
+      position: relative; height: 218px; overflow: hidden; border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; background:
+        linear-gradient(24deg, transparent 48%, rgba(255,255,255,.035) 48.3%, transparent 48.7%),
+        linear-gradient(145deg, #363b32, #31352e 55%, #3b3e34);
+    }
+    .map-art::before, .map-art::after { position: absolute; content: ""; border: 1px solid rgba(242, 234, 214, .09); border-radius: 50%; transform: rotate(-25deg); }
+    .map-art::before { width: 420px; height: 90px; top: 7px; left: -90px; }
+    .map-art::after { width: 380px; height: 150px; right: -170px; bottom: -55px; }
+    .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .road-base { fill: none; stroke: #242721; stroke-width: 48; stroke-linecap: round; }
+    .road-edge { fill: none; stroke: #858477; stroke-width: 2; stroke-dasharray: 2 0; opacity: .75; }
+    .road-center { fill: none; stroke: #d3b886; stroke-width: 2; stroke-dasharray: 10 13; stroke-linecap: round; opacity: .85; }
+    .map-pin { fill: var(--amber); stroke: #fff2d9; stroke-width: 3; }
+    .map-pin.sage { fill: #98aa7e; }
+    .map-caption { position: absolute; left: 15px; bottom: 13px; color: rgba(247,242,231,.74); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .risk-card {
+      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: -23px 16px 0; padding: 15px 16px; color: var(--ink); background: var(--surface);
+      border: 1px solid rgba(37,40,34,.08); border-radius: 15px; box-shadow: 0 14px 35px rgba(0,0,0,.18);
+    }
+    .risk-title { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .risk-name { display: block; margin-top: 3px; font-size: 13px; font-weight: 770; }
+    .risk-number { color: var(--amber-dark); font-size: 25px; font-weight: 850; line-height: 1; letter-spacing: -.05em; }
+    .risk-number small { color: var(--muted); font-size: 10px; font-weight: 680; letter-spacing: 0; }
+    .preview-foot { position: relative; display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; color: #aeb0a5; font-size: 10px; }
+    .preview-foot strong { color: #d7d8cf; font-weight: 700; }
+    .preview-foot span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    .legend-dot.sage { background: #98aa7e; }
+    .section { padding: 52px 0 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 22px; }
+    .section-kicker { margin: 0 0 8px; color: var(--amber-dark); font-size: 10px; font-weight: 830; letter-spacing: .16em; }
+    h2 { margin: 0; font-size: clamp(27px, 4vw, 39px); line-height: 1.1; letter-spacing: -.05em; }
+    .section-intro { max-width: 460px; margin: 0; color: var(--muted); font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feature {
+      min-height: 208px; padding: 22px; background: rgba(255,253,248,.72);
+      border: 1px solid var(--line); border-radius: 17px;
+    }
+    .feature-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .feature-icon { display: grid; place-items: center; width: 39px; height: 39px; color: var(--amber-dark); background: var(--amber-pale); border-radius: 12px; }
+    .feature-number { color: #aaa69a; font-size: 11px; font-weight: 760; letter-spacing: .08em; }
+    .feature h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: -.02em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .status-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: 46px; align-items: start; margin-top: 61px; padding: 34px; background: var(--charcoal); color: #f4f0e7; border-radius: 22px; }
+    .status-section .section-kicker { color: #e6ad5a; }
+    .status-section h2 { max-width: 380px; }
+    .status-copy { margin: 13px 0 0; color: #bfc0b7; font-size: 13px; }
+    .status-list { display: grid; gap: 10px; }
+    .status-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 14px 15px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 13px; }
+    .status-row strong { display: block; font-size: 12px; }
+    .status-row small { display: block; margin-top: 3px; color: #aeb0a5; font-size: 10px; }
+    .status-label { padding: 5px 8px; color: #d8e4c5; background: rgba(142,166,119,.14); border: 1px solid rgba(142,166,119,.22); border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .status-label.demo { color: #f0c781; background: rgba(217,144,47,.11); border-color: rgba(217,144,47,.23); }
+    .caution {
+      display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start;
+      margin-top: 17px; padding: 15px 17px; color: #665329; background: #f7ebd5;
+      border: 1px solid #ead5b0; border-radius: 13px; font-size: 12px;
+    }
+    .caution strong { display: block; margin-bottom: 2px; color: #543b16; }
+    .caution svg { margin-top: 1px; color: #a76b1d; }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      margin-top: 58px; padding: 21px 0 28px; border-top: 1px solid rgba(37,40,34,.12);
+      color: #777970; font-size: 11px;
+    }
+    .footer a { color: #4d5148; font-weight: 700; text-decoration-color: #b6ad9c; text-underline-offset: 3px; }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; gap: 39px; padding-top: 58px; }
+      .preview-wrap { max-width: 610px; width: 100%; margin: 0 auto; }
+      .status-section { grid-template-columns: 1fr; gap: 25px; }
+      .section-heading { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 600px) {
+      .page { width: min(100% - 30px, 520px); }
+      .site-header { min-height: 72px; }
+      .nav { gap: 13px; }
+      .nav a:first-child { display: none; }
+      .nav .nav-cta { padding: 8px 10px; font-size: 11px; }
+      .hero { padding: 48px 0 34px; }
+      .eyebrow { font-size: 9px; letter-spacing: .12em; }
+      h1 { font-size: clamp(44px, 13vw, 62px); }
+      .hero-copy .lead { margin-top: 17px; font-size: 16px; }
+      .preview { min-height: 392px; padding: 19px; border-radius: 20px; }
+      .map-art { height: 192px; }
+      .risk-card { margin-right: 8px; margin-left: 8px; }
+      .preview-foot { font-size: 9px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .feature-top { margin-bottom: 17px; }
+      .status-section { margin-top: 43px; padding: 23px 18px; border-radius: 18px; }
+      .status-row { grid-template-columns: 1fr; gap: 8px; }
+      .status-label { justify-self: start; }
+      .footer { align-items: start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand"><span class="mark">R</span> RoadSense AI</div>
-      <span class="tag">College prototype</span>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="RoadSense home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M8.4 3.5 5 20.5M15.6 3.5 19 20.5" stroke="#d9902f" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 5v3m0 4v3m0 4v1" stroke="#fff8eb" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span><span class="brand-name">RoadSense</span><span class="brand-sub">ROAD INTELLIGENCE</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="/sample-risk-map.html">Risk map</a>
+        <a class="nav-cta" href="https://github.com/debxarjun/roadsense" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
     </header>
-    <section class="hero">
-      <div class="eyebrow">Road hazard awareness</div>
-      <h1>Spot hazards.<br>Understand road risk.</h1>
-      <p class="lead">RoadSense combines pothole detections, road context, and past observations to show which demo road segments need attention.</p>
-      <div class="actions">
-        <a class="button" href="/sample-risk-map.html">Open sample risk map</a>
-        <a class="button secondary" href="https://github.com/debxarjun/roadsense">View source on GitHub</a>
-      </div>
-    </section>
-    <section class="grid" aria-label="RoadSense project layers">
-      <article class="card"><b>01 · Detect</b><p>The supplied YOLO model is trained for potholes. Other hazard classes are not yet vision detections.</p></article>
-      <article class="card"><b>02 · Score</b><p>Severity, exposure, environment, and trend combine into an explainable 0–100 project score.</p></article>
-      <article class="card"><b>03 · Map</b><p>Color-coded markers show the sample segment scores and the inputs behind each score.</p></article>
-    </section>
-    <section class="formula">
-      <strong>Project risk formula</strong>
-      <code>100 × (0.35 severity + 0.25 exposure + 0.20 environment + 0.20 trend)</code>
-    </section>
-    <p class="notice"><b>Demo data:</b> the linked map contains hand-entered sample values. This Vercel site is a static showcase; it does not run the YOLO model, receive live sensor data, send government notifications, or control a vehicle.</p>
-    <footer>
-      <span>RoadSense AI · Smart Road Risk Prediction System</span>
-      <span>Built for a college prototype · <a href="https://github.com/debxarjun/roadsense">Source repository</a></span>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> COLLEGE PROJECT · ROAD HAZARD AWARENESS</p>
+          <h1>Every road has a story.<br><em>Make hazards visible.</em></h1>
+          <p class="lead">RoadSense turns camera detections and road context into a clear, explainable view of where attention may be needed.</p>
+          <div class="actions">
+            <a class="button" href="/sample-risk-map.html">Explore the sample map <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://github.com/debxarjun/roadsense" target="_blank" rel="noreferrer">View project source</a>
+          </div>
+          <p class="hero-note">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            An early prototype for safer, more informed roads.
+          </p>
+        </div>
+
+        <div class="preview-wrap" aria-label="Illustration of the RoadSense sample map">
+          <div class="preview">
+            <div class="preview-top"><span class="preview-label">ROAD CONDITION OVERVIEW</span><span class="demo-pill">SAMPLE DATA</span></div>
+            <h2 class="preview-heading">A clearer view of road risk</h2>
+            <div class="map-art">
+              <svg class="map-svg" viewBox="0 0 480 218" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated road with three sample hazard markers">
+                <path class="road-base" d="M-20 174 C72 169 91 125 157 128 S265 163 294 104 346 44 500 55"/>
+                <path class="road-edge" d="M-20 174 C72 169 91 125 157 128 S265 163 294 104 346 44 500 55"/>
+                <path class="road-center" d="M-20 174 C72 169 91 125 157 128 S265 163 294 104 346 44 500 55"/>
+                <circle class="map-pin" cx="105" cy="139" r="8"/>
+                <circle class="map-pin sage" cx="234" cy="145" r="8"/>
+                <circle class="map-pin" cx="330" cy="77" r="8"/>
+                <circle cx="105" cy="139" r="15" fill="none" stroke="#d9902f" stroke-opacity=".28"/>
+                <circle cx="330" cy="77" r="15" fill="none" stroke="#d9902f" stroke-opacity=".28"/>
+              </svg>
+              <span class="map-caption">Road segments · demo visualization</span>
+            </div>
+            <div class="risk-card">
+              <div><span class="risk-title">Example segment</span><span class="risk-name">Road D · quiet service road</span></div>
+              <div class="risk-number">23.8% <small>sample risk</small></div>
+            </div>
+            <div class="preview-foot">
+              <span><i class="legend-dot" aria-hidden="true"></i><strong>Hazard marker</strong></span>
+              <span><i class="legend-dot sage" aria-hidden="true"></i><strong>Lower risk</strong></span>
+              <span>Illustrative only</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="section-heading">
+          <div><p class="section-kicker">THE PROJECT FLOW</p><h2>From a camera frame to a useful signal.</h2></div>
+          <p class="section-intro">A practical pipeline that keeps each step understandable, from visual detection through a map-ready risk score.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-top"><span class="feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M7 5 8.5 3h4L14 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="feature-number">01 / VISION</span></div>
+            <h3>Detect visible hazards</h3>
+            <p>The current YOLO model identifies potholes in camera frames. Its confidence and location can be recorded for review.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-top"><span class="feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3 14.7 8.5 21 9.4l-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.3-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="feature-number">02 / SCORING</span></div>
+            <h3>Explain the risk</h3>
+            <p>Severity, exposure, surroundings, and recent trend combine into a weighted score that is easy to inspect.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-top"><span class="feature-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v13H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m7 15 3-3 2 2 3-4 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="9" r="1" fill="currentColor"/></svg></span><span class="feature-number">03 / MAPPING</span></div>
+            <h3>Put segments on a map</h3>
+            <p>Markers make sample road conditions easier to scan, compare, and discuss with a project reviewer.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="status-section" aria-labelledby="status-title">
+        <div>
+          <p class="section-kicker">PROTOTYPE STATUS</p>
+          <h2 id="status-title">Built in clear stages.</h2>
+          <p class="status-copy">The project is growing from a pothole detection demo into a broader road-safety system. Here is what this showcase represents today.</p>
+        </div>
+        <div class="status-list">
+          <div class="status-row"><div><strong>Pothole vision model</strong><small>Runs in the local Python pipeline</small></div><span class="status-label">AVAILABLE</span></div>
+          <div class="status-row"><div><strong>Risk map</strong><small>Static sample view with illustrative values</small></div><span class="status-label demo">DEMO</span></div>
+          <div class="status-row"><div><strong>Waterlogging, alerts, and vehicle response</strong><small>Future integration with validated sensors and safety controls</small></div><span class="status-label demo">PLANNED</span></div>
+        </div>
+      </section>
+
+      <aside class="caution">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 18 17H2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7v4.5m0 2.4v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div><strong>Showcase, not a live control system.</strong>This Vercel page uses a static sample map. It does not receive live camera or sensor data, notify a government office, or steer a vehicle.</div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>RoadSense · Smart road risk prediction project</span>
+      <span>Made for a college prototype · <a href="https://github.com/debxarjun/roadsense" target="_blank" rel="noreferrer">Source on GitHub ↗</a></span>
     </footer>
-  </main>
+  </div>
 </body>
 </html>
+
+
