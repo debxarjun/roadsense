@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RoadSense AI prototype for road hazard detection and road segment risk visualization.">
+  <title>RoadSense AI — Road Risk Demo</title>
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#101e30; --line:#263b52; --muted:#9fb1c6; --ink:#f3f7fb; --cyan:#5ce1e6; --green:#56d59a; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 78% -10%,#163c58 0,transparent 42%),var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(1120px,calc(100% - 36px)); margin:0 auto; padding:42px 0 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:76px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:.02em; }
+    .mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid #39849a; border-radius:12px; color:var(--cyan); background:#123046; }
+    .tag { color:#b5f1d6; border:1px solid #25654d; background:#10291f; padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero { max-width:760px; }
+    .eyebrow { color:var(--cyan); font-size:13px; font-weight:750; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { font-size:clamp(42px,7vw,76px); line-height:1.04; letter-spacing:-.045em; margin:14px 0 20px; }
+    .lead { color:#bfd0e0; font-size:clamp(18px,2.2vw,22px); max-width:700px; margin:0; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+    a.button { text-decoration:none; color:#06121d; background:var(--cyan); padding:12px 17px; border-radius:10px; font-weight:750; }
+    a.button.secondary { color:var(--ink); background:#14253a; border:1px solid #334b64; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:64px 0 22px; }
+    .card { background:linear-gradient(145deg,#122237,#0c1828); border:1px solid var(--line); border-radius:16px; padding:22px; }
+    .card b { display:block; font-size:17px; margin-bottom:9px; }
+    .card p { color:var(--muted); margin:0; }
+    .formula { display:flex; justify-content:space-between; align-items:center; gap:22px; background:#0b1b2a; border:1px solid #1e4052; border-radius:16px; padding:22px 24px; margin-top:16px; }
+    .formula strong { color:var(--cyan); font-size:14px; text-transform:uppercase; letter-spacing:.1em; }
+    code { color:#c8f5ef; font-size:clamp(14px,2vw,18px); white-space:normal; }
+    .notice { margin-top:22px; padding:16px 18px; border-left:3px solid #f1b64a; border-radius:8px; background:#231d11; color:#f4dfb7; }
+    footer { display:flex; justify-content:space-between; gap:20px; border-top:1px solid var(--line); color:var(--muted); padding-top:22px; margin-top:64px; font-size:14px; }
+    footer a { color:#b5e7f0; }
+    @media (max-width:720px) { header { margin-bottom:54px; } .grid { grid-template-columns:1fr; margin-top:42px; } .formula { align-items:flex-start; flex-direction:column; } footer { flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark">R</span> RoadSense AI</div>
+      <span class="tag">College prototype</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Road hazard awareness</div>
+      <h1>Spot hazards.<br>Understand road risk.</h1>
+      <p class="lead">RoadSense combines pothole detections, road context, and past observations to show which demo road segments need attention.</p>
+      <div class="actions">
+        <a class="button" href="/sample-risk-map.html">Open sample risk map</a>
+        <a class="button secondary" href="https://github.com/debxarjun/roadsense">View source on GitHub</a>
+      </div>
+    </section>
+    <section class="grid" aria-label="RoadSense project layers">
+      <article class="card"><b>01 · Detect</b><p>The supplied YOLO model is trained for potholes. Other hazard classes are not yet vision detections.</p></article>
+      <article class="card"><b>02 · Score</b><p>Severity, exposure, environment, and trend combine into an explainable 0–100 project score.</p></article>
+      <article class="card"><b>03 · Map</b><p>Color-coded markers show the sample segment scores and the inputs behind each score.</p></article>
+    </section>
+    <section class="formula">
+      <strong>Project risk formula</strong>
+      <code>100 × (0.35 severity + 0.25 exposure + 0.20 environment + 0.20 trend)</code>
+    </section>
+    <p class="notice"><b>Demo data:</b> the linked map contains hand-entered sample values. This Vercel site is a static showcase; it does not run the YOLO model, receive live sensor data, send government notifications, or control a vehicle.</p>
+    <footer>
+      <span>RoadSense AI · Smart Road Risk Prediction System</span>
+      <span>Built for a college prototype · <a href="https://github.com/debxarjun/roadsense">Source repository</a></span>
+    </footer>
+  </main>
+</body>
+</html>
