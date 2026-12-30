@@ -15,6 +15,7 @@ import io
 import json
 import os
 import sys
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -230,6 +231,160 @@ def analyze(args) -> None:
     print("Driver actions and notifications are simulated only.")
 
 
+def watch_video(args) -> None:
+    """Annotate a video file or webcam stream; optionally save throttled demo events."""
+    try:
+        import cv2
+    except ImportError as exc:
+        raise RuntimeError("Video input needs OpenCV. Run: python -m pip install opencv-python") from exc
+    try:
+        from ultralytics import YOLO
+    except ImportError as exc:
+        raise RuntimeError("YOLO needs Ultralytics. Run: python -m pip install ultralytics") from exc
+    if not 0 < args.conf <= 1:
+        raise ValueError("--conf must be greater than 0 and at most 1")
+    if args.stride < 1:
+        raise ValueError("--stride must be at least 1")
+    if args.event_cooldown < 1:
+        raise ValueError("--event-cooldown must be at least 1 second")
+    if args.record_events and (args.latitude is None or args.longitude is None):
+        raise ValueError("--record-events requires --latitude and --longitude")
+    if args.record_events:
+        if not -90 <= args.latitude <= 90 or not -180 <= args.longitude <= 180:
+            raise ValueError("Recorded event coordinates must be valid latitude/longitude")
+        unit(args.exposure, "exposure")
+        unit(args.environment, "environment")
+    weights = Path(args.weights)
+    if not weights.exists():
+        raise FileNotFoundError(f"Model weights not found: {weights}")
+
+    source = int(args.source) if args.source.lstrip("-").isdigit() else args.source
+    if isinstance(source, str) and not Path(source).exists():
+        raise FileNotFoundError(f"Video file not found: {source}")
+    capture = cv2.VideoCapture(source)
+    if not capture.isOpened():
+        capture.release()
+        raise RuntimeError(f"Could not open video/camera source: {args.source}")
+    ok, frame = capture.read()
+    if not ok or frame is None:
+        capture.release()
+        raise RuntimeError(f"No frames were read from source: {args.source}")
+
+    height, width = frame.shape[:2]
+    fps = float(capture.get(cv2.CAP_PROP_FPS))
+    if fps <= 0 or fps > 240:
+        fps = 20.0
+    output = Path(args.out)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    writer = cv2.VideoWriter(
+        str(output), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
+    )
+    if not writer.isOpened():
+        capture.release()
+        raise RuntimeError(f"Could not create annotated video: {output}")
+
+    model = YOLO(str(weights))
+    store = EventStore(args.db) if args.record_events else None
+    last_event_at = -float(args.event_cooldown)
+    frame_index = 0
+    sampled_frames = 0
+    detection_frames = 0
+    saved_events = 0
+    run_id = str(uuid.uuid4())
+    log_path = Path(args.log)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    new_log = not log_path.exists() or log_path.stat().st_size == 0
+    log_fields = ["timestamp", "run_id", "source", "frame", "video_time_s", "detections", "mean_confidence", "severity", "event_id"]
+
+    try:
+        with log_path.open("a", newline="", encoding="utf-8") as log_file:
+            log_writer = csv.DictWriter(log_file, fieldnames=log_fields)
+            if new_log:
+                log_writer.writeheader()
+
+            while ok and frame is not None:
+                rendered = frame
+                if frame_index % args.stride == 0:
+                    result = model.predict(source=frame, conf=args.conf, verbose=False)[0]
+                    boxes = result.boxes.xyxy.cpu().numpy().tolist()
+                    confidences = result.boxes.conf.cpu().numpy().tolist()
+                    severity, detail = severity_from_boxes(boxes, confidences, width, height)
+                    rendered = result.plot()
+                    cv2.rectangle(rendered, (0, max(0, height - 34)), (width, height), (39, 45, 41), -1)
+                    cv2.putText(
+                        rendered,
+                        f"RoadSense | potholes: {detail['count']} | conf: {args.conf:.2f}",
+                        (10, max(20, height - 11)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, (248, 246, 239), 1, cv2.LINE_AA,
+                    )
+                    sampled_frames += 1
+                    if detail["count"]:
+                        detection_frames += 1
+
+                    event_id = ""
+                    now = time.monotonic()
+                    if (
+                        store is not None
+                        and detail["count"] > 0
+                        and now - last_event_at >= args.event_cooldown
+                    ):
+                        previous = store.latest_severity(args.segment, "pothole")
+                        trend = trend_score(severity, previous)
+                        risk = compute_risk(severity, args.exposure, args.environment, trend)
+                        event = {
+                            "event_id": str(uuid.uuid4()), "timestamp": utc_now(),
+                            "segment": args.segment, "latitude": args.latitude, "longitude": args.longitude,
+                            "hazard": "pothole", "severity": severity, "exposure": args.exposure,
+                            "environment": args.environment, "trend": trend, "risk": risk,
+                            "confidence": detail["mean_confidence"], "source": "video_pipeline",
+                            "evidence": {
+                                "source": str(args.source), "frame": frame_index,
+                                "video_time_seconds": round(frame_index / fps, 2),
+                                "model_count": detail["count"], "confidence_threshold": args.conf,
+                                "boxes_xyxy": boxes,
+                            },
+                            "advisory": driver_advisory(risk),
+                            "notification_status": "simulated_outbox" if risk >= 40 else "not_queued_low_risk",
+                        }
+                        if store.add(event):
+                            event_id = event["event_id"]
+                            saved_events += 1
+                        last_event_at = now
+
+                    log_writer.writerow({
+                        "timestamp": utc_now(), "run_id": run_id, "source": args.source,
+                        "frame": frame_index, "video_time_s": round(frame_index / fps, 2),
+                        "detections": detail["count"], "mean_confidence": detail["mean_confidence"],
+                        "severity": severity, "event_id": event_id,
+                    })
+
+                writer.write(rendered)
+                if args.display:
+                    cv2.imshow("RoadSense · supervised demo (Q to stop)", rendered)
+                    if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
+                        break
+                frame_index += 1
+                ok, frame = capture.read()
+    finally:
+        capture.release()
+        writer.release()
+        if args.display:
+            cv2.destroyAllWindows()
+
+    print(f"Processed {frame_index} frames; inferred on {sampled_frames}; detection frames: {detection_frames}.")
+    print(f"Annotated video: {output.resolve()}")
+    print(f"Frame log: {log_path.resolve()}")
+    if store is not None:
+        print(f"Events saved: {saved_events} (cooldown: {args.event_cooldown}s; map positions use supplied fixed coordinates)")
+        latest = {}
+        for event in store.list_events(1000):
+            latest.setdefault((event["segment"], event["hazard"]), event)
+        if latest:
+            make_map(list(latest.values()), {}, Path(args.map_out))
+            print(f"Event map: {Path(args.map_out).resolve()}")
+    print("All advisories and notifications are simulations; this command never controls a vehicle.")
+
+
 def event_from_request(payload: dict, store: EventStore) -> dict:
     required = {"segment", "latitude", "longitude", "hazard", "severity", "exposure", "environment"}
     missing = required - set(payload)
@@ -280,6 +435,16 @@ def serve(args) -> None:
             self.end_headers()
             self.wfile.write(body)
 
+        def reply_html_file(self, path: Path) -> None:
+            body = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
         def authorized(self) -> bool:
             if self.server.server_address[0] in {"127.0.0.1", "localhost", "::1"}:
                 return True
@@ -287,8 +452,20 @@ def serve(args) -> None:
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if parsed.path in {"/", "/dashboard", "/dashboard.html"}:
+                dashboard = Path(__file__).with_name("dashboard.html")
+                if not dashboard.is_file():
+                    return self.reply(503, {"error": "dashboard.html is missing"})
+                return self.reply_html_file(dashboard)
             if parsed.path == "/health":
                 return self.reply(200, {"ok": True, "mode": "demo", "external_notifications": False})
+            if parsed.path == "/api/v1/map.html":
+                if not self.authorized():
+                    return self.reply(401, {"error": "unauthorized"})
+                map_path = Path(args.map_out)
+                if not map_path.is_file():
+                    return self.reply(404, {"error": "no_event_map_yet"})
+                return self.reply_html_file(map_path)
             if parsed.path == "/api/v1/map":
                 if not self.authorized():
                     return self.reply(401, {"error": "unauthorized"})
@@ -302,7 +479,10 @@ def serve(args) -> None:
                     make_map(list(latest.values()), {}, map_path)
                 except (RuntimeError, ValueError) as exc:
                     return self.reply(500, {"error": str(exc)})
-                return self.reply(200, {"map_file": str(map_path.resolve()), "segments": len(latest)})
+                return self.reply(200, {
+                    "map_file": str(map_path.resolve()), "url": "/api/v1/map.html",
+                    "segments": len(latest),
+                })
             if parsed.path != "/api/v1/events":
                 return self.reply(404, {"error": "not_found"})
             if not self.authorized():
@@ -339,7 +519,7 @@ def serve(args) -> None:
 
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"RoadSense event API listening on http://{args.host}:{args.port}")
-    print("POST /api/v1/events | GET /api/v1/events | GET /api/v1/map | GET /health")
+    print("GET /dashboard | POST /api/v1/events | GET /api/v1/events | GET /api/v1/map | GET /health")
     if args.host not in {"127.0.0.1", "localhost", "::1"}:
         print("Network mode: bearer token required. Keep this on a trusted private network.")
     print("Notifications and driving actions are disabled; this API writes a local simulation outbox.")
@@ -365,6 +545,24 @@ def main() -> None:
     image_cmd.add_argument("--log", default="detections_log.csv")
     image_cmd.add_argument("--events-csv", default="events.csv")
     image_cmd.set_defaults(func=analyze)
+    video_cmd = commands.add_parser("watch", help="annotate a video or webcam stream with pothole detections")
+    video_cmd.add_argument("--source", default="0", help="webcam index like 0, or a video file path")
+    video_cmd.add_argument("--weights", default="best.pt")
+    video_cmd.add_argument("--conf", type=float, default=0.3)
+    video_cmd.add_argument("--stride", type=int, default=3, help="run inference on every Nth frame")
+    video_cmd.add_argument("--out", default="roadsense_annotated.mp4")
+    video_cmd.add_argument("--display", action="store_true", help="show a live preview; press Q or Esc to stop")
+    video_cmd.add_argument("--record-events", action="store_true", help="store throttled simulated events in SQLite")
+    video_cmd.add_argument("--segment", default="Supervised video demo")
+    video_cmd.add_argument("--latitude", type=float)
+    video_cmd.add_argument("--longitude", type=float)
+    video_cmd.add_argument("--exposure", type=float, default=0.50)
+    video_cmd.add_argument("--environment", type=float, default=0.50)
+    video_cmd.add_argument("--event-cooldown", type=int, default=30)
+    video_cmd.add_argument("--db", default="roadsense_events.sqlite")
+    video_cmd.add_argument("--log", default="video_detections.csv")
+    video_cmd.add_argument("--map-out", default="roadsense_video_map.html")
+    video_cmd.set_defaults(func=watch_video)
     api_cmd = commands.add_parser("serve", help="start local hardware/sensor event API")
     api_cmd.add_argument("--host", default="127.0.0.1")
     api_cmd.add_argument("--port", type=int, default=8765)
