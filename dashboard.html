@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f0e7">
+  <title>RoadSense Monitor</title>
+  <style>
+    :root{color-scheme:light;--paper:#f4f0e7;--surface:#fffdf8;--ink:#252822;--muted:#707269;--line:#ded9cd;--dark:#292d27;--amber:#d9902f;--amber-dark:#985810;--amber-pale:#f7e7cd;--sage:#526849;--red:#a54336}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}a{color:inherit}.shell{width:min(1160px,calc(100% - 36px));margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;text-decoration:none}.mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--dark);color:#f1b65d}.brand strong{display:block;font-size:18px;line-height:1.1;letter-spacing:-.04em}.brand small{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.16em}.header-right{display:flex;align-items:center;gap:10px}.online{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:11px;font-weight:750}.dot{width:8px;height:8px;border-radius:50%;background:#999}.dot.good{background:#64844f;box-shadow:0 0 0 3px #64844f22}.quiet-link{color:#565a51;font-size:12px;font-weight:700;text-decoration:none}
+    main{padding:30px 0 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:22px}.kicker{margin:0 0 7px;color:var(--amber-dark);font-size:10px;font-weight:850;letter-spacing:.15em}.intro h1{margin:0;font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.055em}.intro p:last-child{max-width:530px;margin:10px 0 0;color:var(--muted)}.refresh{color:var(--muted);font-size:11px;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat{padding:17px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.stat label{display:block;color:var(--muted);font-size:10px;font-weight:780;letter-spacing:.08em;text-transform:uppercase}.stat strong{display:block;margin-top:4px;font-size:25px;letter-spacing:-.045em}.stat small{display:block;margin-top:2px;color:var(--muted);font-size:10px}
+    .columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,.8fr);gap:14px;align-items:start}.panel{overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:15px;letter-spacing:-.02em}.panel-head span{color:var(--muted);font-size:10px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th{padding:10px 14px;color:#74766d;background:#f8f5ee;font-size:9px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}td{padding:12px 14px;border-top:1px solid #ebe7dd;font-size:11px}td:first-child{font-weight:760}.empty{padding:32px 20px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:14px;margin-bottom:5px}
+    .badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;background:#e7eadf;color:#4c6241;font-size:9px;font-weight:850;text-transform:uppercase}.badge.moderate{background:#f8ebd5;color:#955b12}.badge.high{background:#f6e2dd;color:#9a4033}
+    form{display:grid;gap:11px;padding:16px 18px 18px}.field{display:grid;gap:5px}.field label{color:#60635b;font-size:10px;font-weight:760}.field input,.field select{width:100%;min-height:38px;padding:8px 10px;color:var(--ink);background:#fff;border:1px solid #d9d4c8;border-radius:8px;outline:none}.field input:focus,.field select:focus{border-color:var(--amber);box-shadow:0 0 0 3px #d9902f22}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hint{margin:0;color:var(--muted);font-size:10px}.button{min-height:41px;padding:9px 13px;border:0;border-radius:9px;color:#fffaf1;background:var(--dark);font-size:11px;font-weight:800;cursor:pointer}.button:hover{background:#41463d}.button:disabled{opacity:.55;cursor:wait}.secondary-button{color:var(--ink);background:#f5ead8;border:1px solid #ead5b3}.secondary-button:hover{background:#f2dfc0}.actions{display:grid;grid-template-columns:1fr auto;gap:8px}.map-link{align-self:center;color:var(--amber-dark);font-size:10px;font-weight:800}.notice{margin:0 18px 17px;padding:11px 12px;border-radius:9px;background:#f7ebd5;color:#68542e;font-size:10px}.notice strong{color:#4e3b17}.msg{min-height:15px;margin:0;color:var(--muted);font-size:10px}.msg.error{color:var(--red)}.msg.success{color:var(--sage)}
+    details{margin-top:14px;padding:13px 16px;background:#eee9de;border:1px solid var(--line);border-radius:12px}summary{color:#4d5148;font-size:11px;font-weight:800;cursor:pointer}details p{margin:8px 0 0;color:var(--muted);font-size:11px}
+    @media(max-width:880px){.columns{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.shell{width:calc(100% - 24px)}header{padding:14px 0}.quiet-link{display:none}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr 1fr}.panel-head{padding:14px}.intro{margin-bottom:17px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/" aria-label="RoadSense monitor home">
+        <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 3 4.5 21M16 3l3.5 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 5v3m0 4v3m0 4v1" stroke="#fffaf1" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span><strong>RoadSense</strong><small>LOCAL MONITOR</small></span>
+      </a>
+      <div class="header-right"><span class="online"><i class="dot" id="health-dot"></i><span id="health-label">Connecting</span></span><a class="quiet-link" id="open-map" href="#">Build event map ↗</a></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div><p class="kicker">OPERATIONS VIEW · LOCAL DEMO</p><h1>Road condition monitor</h1><p>Review camera and sensor observations, check the explainable risk score, and submit a clearly marked bench demo event.</p></div>
+        <span class="refresh" id="last-updated">Waiting for local API…</span>
+      </section>
+
+      <section class="stats" aria-label="Event summary">
+        <article class="stat"><label>Events loaded</label><strong id="stat-total">—</strong><small>Most recent 1,000 records</small></article>
+        <article class="stat"><label>High risk</label><strong id="stat-high">—</strong><small>Score at least 70</small></article>
+        <article class="stat"><label>Moderate risk</label><strong id="stat-moderate">—</strong><small>Score from 40 to 69.9</small></article>
+        <article class="stat"><label>Latest observation</label><strong id="stat-latest">—</strong><small id="stat-latest-sub">No event yet</small></article>
+      </section>
+
+      <div class="columns">
+        <section class="panel" aria-labelledby="events-title">
+          <div class="panel-head"><h2 id="events-title">Recent observations</h2><span>Refreshes every 5 seconds</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hazard</th><th>Road segment</th><th>Risk</th><th>Source</th><th>Time</th></tr></thead>
+              <tbody id="event-rows"><tr><td colspan="5"><div class="empty"><strong>No events loaded</strong>Start the local API and run an image/video analysis or post a sensor event.</div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel" aria-labelledby="sensor-title">
+          <div class="panel-head"><h2 id="sensor-title">Send a bench demo event</h2><span>Manual only</span></div>
+          <form id="event-form">
+            <div class="field"><label for="token">API token (only needed for LAN mode)</label><input id="token" type="password" autocomplete="off" placeholder="Not saved in the browser"></div>
+            <div class="field"><label for="segment">Segment label</label><input id="segment" required maxlength="160" placeholder="Bench water sensor"></div>
+            <div class="field"><label for="hazard">Hazard type</label><select id="hazard"><option value="waterlogging">Waterlogging sensor</option><option value="pothole">Pothole report</option><option value="debris">Debris report</option></select></div>
+            <div class="form-grid">
+              <div class="field"><label for="lat">Latitude</label><input id="lat" type="number" min="-90" max="90" step="any" required placeholder="e.g. 12.84"></div>
+              <div class="field"><label for="lon">Longitude</label><input id="lon" type="number" min="-180" max="180" step="any" required placeholder="e.g. 80.15"></div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="severity">Severity · 0–1</label><input id="severity" type="number" min="0" max="1" step="0.01" value="0.65" required></div>
+              <div class="field"><label for="exposure">Exposure · 0–1</label><input id="exposure" type="number" min="0" max="1" step="0.01" value="0.50" required></div>
+            </div>
+            <div class="field"><label for="environment">Environment · 0–1</label><input id="environment" type="number" min="0" max="1" step="0.01" value="0.60" required></div>
+            <p class="hint">Use coordinates for the bench/demo location. These values are project inputs, not measured accident probabilities.</p>
+            <button class="button" id="submit-event" type="submit">Record demo event</button>
+            <p class="msg" id="form-message" role="status"></p>
+          </form>
+          <p class="notice"><strong>Bench mode only.</strong> This page records events and advisories. It does not control motors, steering, brakes, traffic signals, or government messaging.</p>
+        </aside>
+      </div>
+
+      <details>
+        <summary>Connect a sensor board</summary>
+        <p>Start the API on the laptop. The ESP32 and laptop must join the same private Wi-Fi. Put the laptop’s LAN IP and a long bearer token in the board’s local config file. Keep the dashboard token only in this tab; it is not stored. See <a href="https://github.com/debxarjun/roadsense/blob/main/HARDWARE_GUIDE.md">the hardware guide</a> for wiring and setup.</p>
+      </details>
+    </main>
+  </div>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const tokenInput = byId("token");
+    const formMessage = byId("form-message");
+    function headersWithToken(extra) {
+      const headers = new Headers(extra || {});
+      const token = tokenInput.value.trim();
+      if (token) headers.set("Authorization", "Bearer " + token);
+      return headers;
+    }
+    async function request(path, options) {
+      const response = await fetch(path, {...(options || {}), headers: headersWithToken(options && options.headers)});
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || ("HTTP " + response.status));
+      return payload;
+    }
+    function riskClass(risk) { return Number(risk) >= 70 ? "high" : Number(risk) >= 40 ? "moderate" : ""; }
+    function fmtTime(value) {
+      if (!value) return "—";
+      const date = new Date(value);
+      return Number.isNaN(date.valueOf()) ? value : date.toLocaleString();
+    }
+    function renderEvents(events) {
+      const tbody = byId("event-rows");
+      tbody.replaceChildren();
+      byId("stat-total").textContent = String(events.length);
+      byId("stat-high").textContent = String(events.filter((event) => Number(event.risk) >= 70).length);
+      byId("stat-moderate").textContent = String(events.filter((event) => Number(event.risk) >= 40 && Number(event.risk) < 70).length);
+      if (!events.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.innerHTML = '<div class="empty"><strong>No events yet</strong>Run the image/video pipeline or record a bench event.</div>';
+        row.append(cell); tbody.append(row);
+        byId("stat-latest").textContent = "—";
+        byId("stat-latest-sub").textContent = "No event yet";
+        return;
+      }
+      const latest = events[0];
+      byId("stat-latest").textContent = Number(latest.risk).toFixed(1) + "%";
+      byId("stat-latest-sub").textContent = latest.hazard.replaceAll("_", " ") + " · " + fmtTime(latest.timestamp);
+      events.slice(0, 30).forEach((event) => {
+        const row = document.createElement("tr");
+        const hazard = document.createElement("td");
+        hazard.textContent = String(event.hazard || "unknown").replaceAll("_", " ");
+        const segment = document.createElement("td");
+        segment.textContent = event.segment || "Unnamed segment";
+        const risk = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + riskClass(event.risk);
+        badge.textContent = Number(event.risk).toFixed(1) + "% · " + riskClass(event.risk || 0);
+        risk.append(badge);
+        const source = document.createElement("td");
+        source.textContent = event.source || "unknown";
+        const timestamp = document.createElement("td");
+        timestamp.textContent = fmtTime(event.timestamp);
+        row.append(hazard, segment, risk, source, timestamp);
+        tbody.append(row);
+      });
+    }
+    async function refresh() {
+      try {
+        await request("/health");
+        byId("health-dot").className = "dot good";
+        byId("health-label").textContent = "API online";
+        const result = await request("/api/v1/events?limit=1000");
+        renderEvents(result.events || []);
+        byId("last-updated").textContent = "Updated " + new Date().toLocaleTimeString();
+      } catch (error) {
+        byId("health-dot").className = "dot";
+        byId("health-label").textContent = error.message === "unauthorized" ? "Token needed" : "API offline";
+        byId("last-updated").textContent = error.message;
+      }
+    }
+    byId("event-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = byId("submit-event");
+      button.disabled = true;
+      formMessage.className = "msg";
+      formMessage.textContent = "Sending to the local API…";
+      const payload = {
+        segment: byId("segment").value.trim(),
+        latitude: Number(byId("lat").value),
+        longitude: Number(byId("lon").value),
+        hazard: byId("hazard").value,
+        severity: Number(byId("severity").value),
+        exposure: Number(byId("exposure").value),
+        environment: Number(byId("environment").value),
+        source: "dashboard_manual_demo",
+        evidence: {sensor: "manual_form", unit: "normalized_0_1"}
+      };
+      try {
+        const result = await request("/api/v1/events", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        formMessage.className = "msg success";
+        formMessage.textContent = "Recorded · risk " + Number(result.event.risk).toFixed(1) + "%. No hardware command was sent.";
+        await refresh();
+      } catch (error) {
+        formMessage.className = "msg error";
+        formMessage.textContent = "Could not record event: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    byId("open-map").addEventListener("click", async (event) => {
+      event.preventDefault();
+      const mapWindow = window.open("about:blank", "_blank");
+      if (!mapWindow) {
+        byId("last-updated").textContent = "Allow pop-ups to open the event map.";
+        return;
+      }
+      try {
+        const mapInfo = await request("/api/v1/map");
+        const response = await fetch(mapInfo.url, {headers: headersWithToken()});
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          throw new Error(payload.error || ("HTTP " + response.status));
+        }
+        const mapUrl = URL.createObjectURL(await response.blob());
+        mapWindow.location.href = mapUrl;
+        setTimeout(() => URL.revokeObjectURL(mapUrl), 60000);
+      } catch (error) {
+        mapWindow.close();
+        byId("last-updated").textContent = "Map unavailable: " + error.message;
+      }
+    });
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>
