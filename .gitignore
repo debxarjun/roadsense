@@ -9,3 +9,7 @@ events.csv
 detections_log.csv
 annotated/
 roadsense_live_map.html
+roadsense_annotated.mp4
+video_detections.csv
+roadsense_video_map.html
+firmware/**/config.h
