@@ -1,6 +1,6 @@
 # RoadSense AI — working software upgrade
 
-This is a safer, more traceable next version of your current RoadSense demo. It keeps your trained pothole model and risk formula, then adds persistent event history, a hardware-friendly event API, map output, and a local simulated alert queue.
+This is a safer, more traceable next version of your current RoadSense demo. It keeps your trained pothole model and risk formula, then adds video/webcam inference, persistent event history, a local operator dashboard, a hardware-friendly event API, map output, an ESP32-S2 level-sensor example, and a simulated alert queue.
 
 The downloadable ZIP includes your `best.pt` weights and the supplied sample frames. The public GitHub repository contains source, docs, and the static demo page; it intentionally excludes the model binary and road-frame files. For a local inference run from a GitHub checkout, add `best.pt` and your own images locally.
 
@@ -12,8 +12,13 @@ The downloadable ZIP includes your `best.pt` weights and the supplied sample fra
 - Build a risk-colored HTML map and annotated images. Each annotated frame includes a RoadSense model-count footer so a box already present in an input photo is not confused with a new model detection.
 - Store events in SQLite and append image-level results to CSV. The database retains prior observations so the trend term can change between runs.
 - Accept sensor/software events through a local JSON API. Pothole is the only trained visual class. Other hazard names are accepted as reports from future sensors or software, not claimed as computer-vision detections.
+- Process a saved video or webcam with the new watch command. Events are opt-in, location-tagged by the operator, and rate-limited.
+- Serve a same-origin local dashboard at /dashboard. It lists history, supports a manual bench event, and can generate a protected local event map.
+- Send one debounced water-level event from the ESP32-S2 demo firmware to the laptop. The example response is an LED only.
 - Write moderate/high risk records to `alerts_outbox.jsonl` as a **simulation**. No government message, SMS, or vehicle command is sent.
 - Provide a static Vercel project page and clearly marked sample map. The cloud page does not run the Python detector or the local sensor API.
+
+For the student-friendly bring-up path, start with [START_HERE.md](START_HERE.md). For pin wiring and the private-network setup, see [HARDWARE_GUIDE.md](HARDWARE_GUIDE.md).
 
 ## Quick start on Windows
 
@@ -33,6 +38,14 @@ python roadsense_pipeline.py analyze --images sample_data/field_images --weights
 ```
 
 Then open `roadsense_live_map.html` in a browser. The map uses Esri tiles and needs internet access to show the background map. The detections, event history, annotated images, and CSV files are local.
+
+To annotate the supplied video or a USB webcam, see [START_HERE.md](START_HERE.md). To start the local dashboard and sensor API:
+
+```powershell
+python roadsense_pipeline.py serve --host 127.0.0.1 --port 8765
+```
+
+Then open `http://127.0.0.1:8765/dashboard`. Use host `0.0.0.0` only for a private-LAN ESP32 connection, after setting `ROADSENSE_API_TOKEN` as described in the hardware guide.
 
 Expected generated files:
 
@@ -143,5 +156,4 @@ For the staged plan and evidence checklist through your next reviews, see [PROJE
 ## Honest demo description
 
 “RoadSense currently detects potholes from images, combines a severity estimate with manually supplied traffic/environment values and historical trend, and displays a risk score on a map. Sensor events can be posted to the local API. The response is a simulated warning; automatic driving control and official notifications are future work.”
-
 
